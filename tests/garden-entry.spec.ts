@@ -3,6 +3,29 @@ import zh from "../locales/zh-CN.json";
 import en from "../locales/en.json";
 
 for (const [prefix, copy] of [["", zh], ["/en", en]] as const) {
+  test(`${prefix || "zh"} 公开示例可以在周四回看同一条周一记录`, async ({ page }) => {
+    await page.goto(`${prefix}/#sweet-example`);
+    const example = page.getByRole("region", { name: copy.home.showcase.title });
+    const monday = example.getByRole("article").filter({ hasText: copy.home.showcase.recordTitle });
+    const thursday = example.getByRole("article").filter({ hasText: copy.home.showcase.returnTitle });
+    const originalAnswers = monday.locator("dd");
+    await expect(originalAnswers).toHaveCount(5);
+    await expect(thursday.getByText(copy.home.showcase.daysRecorded)).toBeVisible();
+    await expect(thursday.getByRole("img", { name: copy.garden.scene.alt.sprout })).toBeVisible();
+    await expect(thursday.locator("dl")).toBeHidden();
+    await thursday.getByText(copy.home.showcase.reopenMonday, { exact: true }).press("Enter");
+    await expect(thursday.locator("dl")).toBeVisible();
+    await expect(thursday.locator("dd")).toHaveText(await originalAnswers.allTextContents());
+
+    const credit = example.getByText(copy.home.showcase.credit, { exact: true });
+    await expect(credit).toBeHidden();
+    await example.getByText(copy.home.showcase.designTitle, { exact: true }).click();
+    await expect(example.getByText(copy.home.showcase.feedback, { exact: true })).toBeVisible();
+    await expect(credit).toBeVisible();
+    await expect(example.getByRole("link", { name: copy.home.showcase.supportLink }))
+      .toHaveAttribute("href", `${prefix}/referral#direct-support`);
+  });
+
   test(`${prefix || 'zh'} 首页先展示庭院与玩法，访客不写入数据`, async ({ page }, testInfo) => {
     const writes: string[] = [];
     await page.route("**/auth/v1/**", route => route.abort());
