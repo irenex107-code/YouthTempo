@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { StudentActions } from "@/components/StudentActions";
@@ -13,6 +14,20 @@ const exampleAnswers = [
   ["task", "checkIn.steps.task.fields.engagement.options.difficult"],
 ] as const;
 
+function MondayAnswers() {
+  const { t } = useTranslation();
+  return (
+    <dl className="divide-y divide-sage/20 text-sm leading-6">
+      {exampleAnswers.map(([area, answer]) => (
+        <div key={area} className="grid grid-cols-2 gap-3 py-2">
+          <dt className="font-semibold text-ink">{t(`checkIn.steps.${area}.title`)}</dt>
+          <dd className="text-muted">{t(answer)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function SweetExample() {
   const { t } = useTranslation();
   return (
@@ -20,36 +35,36 @@ function SweetExample() {
       <h2 id="sweet-example-title" className="text-2xl font-bold text-ink">{t("home.showcase.title")}</h2>
       <p className="mt-2 text-sm leading-7 text-muted">{t("home.showcase.description")}</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="card">
+        <article className="card min-w-0">
           <h3 className="text-lg font-bold text-ink">{t("home.showcase.recordTitle")}</h3>
-          <dl className="mt-3 divide-y divide-sage/20 text-sm leading-6">
-            {exampleAnswers.map(([area, answer]) => (
-              <div key={area} className="grid grid-cols-2 gap-3 py-2">
-                <dt className="font-semibold text-ink">{t(`checkIn.steps.${area}.title`)}</dt>
-                <dd className="text-muted">{t(answer)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="card space-y-4 text-sm leading-7 text-muted">
-          <div>
-            <h3 className="text-lg font-bold text-ink">{t("home.showcase.reviewTitle")}</h3>
-            <p className="mt-1">{t("home.showcase.reviewText", { history: t("account.records.titles.own") })}</p>
-          </div>
-          <div>
-            <h3 className="font-bold text-ink">{t("home.showcase.growthTitle")}</h3>
-            <p className="mt-1">{t("home.showcase.growthText")}</p>
-          </div>
-          <Link href="/referral#direct-support" className="inline-block font-semibold text-sage-dark underline underline-offset-4">
-            {t("home.showcase.supportLink")}
-          </Link>
-        </div>
+          <p className="my-4 border-l-2 border-sage/50 pl-3 leading-7 text-ink">{t("home.showcase.mondayThought")}</p>
+          <MondayAnswers />
+        </article>
+        <article className="card min-w-0">
+          <h3 className="text-lg font-bold text-ink">{t("home.showcase.returnTitle")}</h3>
+          <p className="mt-2 text-sm leading-6 text-muted">{t("home.showcase.returnText")}</p>
+          <figure className="relative mt-3 overflow-hidden rounded-2xl bg-mint">
+            <Image src="/illustrations/garden/sprout-garden-preview.webp" alt={t("garden.scene.alt.sprout")}
+              width={840} height={336} className="block h-auto w-full" />
+            <figcaption className="absolute left-3 top-3 rounded-lg bg-paper/95 px-3 py-1.5 text-sm font-bold text-sage-dark">
+              {t("home.showcase.daysRecorded")}
+            </figcaption>
+          </figure>
+          <h4 className="mt-4 text-sm font-bold text-ink">{t("account.records.titles.own")}</h4>
+          <details className="mt-2 rounded-xl border border-ink/10 bg-white/70">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-sage-dark">{t("home.showcase.reopenMonday")}</summary>
+            <div className="border-t border-ink/10 px-4 py-2"><MondayAnswers /></div>
+          </details>
+        </article>
       </div>
-      <div className="mt-4 card">
-        <h3 className="text-lg font-bold text-ink">{t("home.showcase.designTitle")}</h3>
+      <Link href="/referral#direct-support" className="mt-3 inline-block py-2 text-sm font-semibold text-sage-dark underline underline-offset-4">
+        {t("home.showcase.supportLink")}
+      </Link>
+      <details className="mt-2 border-t border-sage/25">
+        <summary className="w-fit cursor-pointer py-3 font-semibold text-sage-dark">{t("home.showcase.designTitle")}</summary>
         <p className="mt-2 text-sm leading-7 text-muted">{t("home.showcase.feedback")}</p>
         <p className="mt-2 text-sm leading-7 text-muted">{t("home.showcase.credit")}</p>
-      </div>
+      </details>
     </section>
   );
 }
